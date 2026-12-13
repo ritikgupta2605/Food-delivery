@@ -71,7 +71,7 @@ const Header = () => {
                     </Nav.Link>
                   )}
                   <Nav.Link as={Link} to="/cart">
-                    Bag ({user.cart.reduce((s, x) => s + x.qty, 0)})
+                    Cart ({user.cart.reduce((s, x) => s + x.qty, 0)})
                   </Nav.Link>
                   <Nav.Link onClick={logout}>Logout</Nav.Link>
                 </>

@@ -9,14 +9,14 @@ export function Quantity({ food, title }) {
   if (!qty)
     return (
       <button disabled={busy} onClick={() => adjust(1)}>
-        <i className="bi bi-bag" /> Add to bag
+        <i className="bi bi-bag" /> Add to cart
       </button>
     );
   return (
     <div className="quantity" role="group" aria-label={title + " quantity"}>
       <button
         disabled={busy}
-        title={qty === 1 ? "Remove from bag" : "Decrease quantity"}
+        title={qty === 1 ? "Remove from cart" : "Decrease quantity"}
         aria-label={"Decrease " + title}
         onClick={() => adjust(-1)}
       >

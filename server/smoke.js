@@ -94,30 +94,39 @@ try {
     await responsive();
     await p.getByLabel("Wishlist", { exact: true }).first().click();
     await p.waitForSelector("[aria-pressed=true]");
-    await click("Add to bag");
+    await click("Add to cart");
 
     const quantity = async (n) =>
       p.locator(".quantity").getByText(String(n), { exact: true }).waitFor();
     const adjust = async (dir, n) => {
       await p.getByRole("button", { name: dir + " Crispy Burger" }).click();
       if (n) await quantity(n);
-      else await p.getByText("Add to bag", { exact: true }).first().waitFor();
+      else await p.getByText("Add to cart", { exact: true }).first().waitFor();
     };
+    const bar = p.locator(".cart-shortcut");
     await quantity(1);
+    await bar.getByText("1 item", { exact: true }).waitFor();
+    await bar.getByText("₹99.15 subtotal").waitFor();
     await adjust("Increase", 2);
+    await bar.getByText("2 items").waitFor();
+    await bar.getByText("₹198.30 subtotal").waitFor();
+    await responsive();
     await open("menu");
     await quantity(2);
     await adjust("Decrease", 1);
     await open("wishlist");
     await quantity(1);
     await adjust("Decrease", 0);
+    await bar.waitFor({ state: "detached" });
     await open("cart");
-    await p.getByText("Your bag is empty.").waitFor();
+    await p.getByText("Your cart is empty.").waitFor();
     await open("menu");
-    await click("Add to bag");
+    await click("Add to cart");
     await quantity(1);
     await adjust("Increase", 2);
-    await open("cart");
+    await bar.click();
+    await p.waitForURL("**/cart");
+    await bar.waitFor({ state: "detached" });
     await p.getByText("Crispy Burger · ₹198.30").waitFor();
     await adjust("Decrease", 1);
     await p.getByText("Crispy Burger · ₹99.15").waitFor();

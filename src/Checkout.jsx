@@ -188,10 +188,10 @@ export function Cart() {
     });
   }
   return (
-    <Page title="Your bag">
+    <Page title="Your cart">
       <Link to="/menu">← Continue shopping</Link>
       {!user.cart.length ? (
-        <p>Your bag is empty.</p>
+        <p>Your cart is empty.</p>
       ) : (
         <div className="split">
           <div>
@@ -267,7 +267,7 @@ export function Cart() {
                   {!selected && <p>Add a delivery address first.</p>}
                   {b.version !== user.__v && (
                     <button onClick={() => window.location.reload()}>
-                      Refresh bag
+                      Refresh cart
                     </button>
                   )}
                   <button
