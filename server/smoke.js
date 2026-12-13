@@ -160,6 +160,13 @@ try {
     await responsive();
     await p.getByText(/Place order/).click();
     await p.getByText(/Placed/).waitFor();
+    await p.locator(".order-card h3").click();
+    const receipt = p.getByRole("dialog");
+    await receipt.getByText("Discount (TASTY10)").waitFor();
+    await receipt.getByText("₹133.69").waitFor();
+    await responsive();
+    await p.keyboard.press("Escape");
+    await receipt.waitFor({ state: "hidden" });
     await responsive();
     await open("menu");
     await click("Add to cart");
@@ -176,6 +183,19 @@ try {
         .getByText("Demo · " + result, { exact: false })
         .first()
         .waitFor();
+      const card = p
+        .locator(".order-card")
+        .filter({ hasText: "Demo · " + result })
+        .first();
+      await card.getByRole("button", { name: /View order/ }).click();
+      await receipt.getByText("Demo · " + result).waitFor();
+      assert.ok(
+        (await receipt.innerText()).includes(
+          (await card.locator("h3").innerText()).split(" ·")[0],
+        ),
+      );
+      await receipt.getByLabel("Close").click();
+      await receipt.waitFor({ state: "hidden" });
       await open("cart");
     }
     await p.getByText("Your cart is empty.").waitFor();

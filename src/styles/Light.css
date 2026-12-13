@@ -558,3 +558,92 @@ body :is(h1, h2, h3, h4, h5, h6) {
   border-radius: 12px;
   font-weight: 600;
 }
+.order-card {
+  position: relative;
+  transition:
+    box-shadow 0.18s,
+    border-color 0.18s;
+}
+.store .order-card:hover,
+.store .order-card:focus-within {
+  border-color: #edb693;
+  box-shadow: 0 6px 24px #4922090c;
+}
+.store .order-card .view-order {
+  color: var(--accent);
+  background: none;
+  padding-inline: 0;
+  margin-right: auto;
+}
+.order-card {
+  cursor: pointer;
+}
+.receipt .modal-content {
+  border: 0;
+  border-radius: 22px;
+}
+.receipt .modal-header,
+.receipt .modal-body {
+  padding: 20px 24px;
+}
+.receipt .modal-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+.receipt h3 {
+  font-size: 17px;
+  margin: 22px 0 8px;
+}
+.receipt small {
+  display: block;
+  color: var(--muted);
+}
+.receipt ol {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  gap: 4px;
+  margin: 20px 0 14px;
+}
+.receipt li {
+  flex: 1;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 5px solid #eee;
+  padding-top: 7px;
+}
+.receipt .reached {
+  color: #096d42;
+  border-color: #09834d;
+  font-weight: 650;
+}
+.receipt .simulation {
+  background: var(--cream);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+}
+.charge {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+.charge.saving {
+  color: #096d42;
+}
+.charge.grand {
+  border-top: 1px dashed #ccc;
+  margin-top: 10px;
+  padding-top: 12px;
+  font-weight: 700;
+}
+@media (max-width: 575px) {
+  .receipt .modal-content {
+    border-radius: 0;
+  }
+  .receipt .modal-body {
+    padding: 16px;
+  }
+}

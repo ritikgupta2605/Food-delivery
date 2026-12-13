@@ -343,7 +343,91 @@ const flow = {
   Preparing: "Out for delivery",
   "Out for delivery": "Delivered",
 };
+function Receipt({ order: o, close }) {
+  const stages = [...Object.keys(flow), "Delivered"];
+  const stage = stages.indexOf(o.status);
+  return (
+    <Modal
+      show
+      onHide={close}
+      centered
+      scrollable
+      fullscreen="sm"
+      aria-labelledby="receipt-heading"
+      className="receipt"
+    >
+      <Modal.Header closeButton>
+        <Modal.Title id="receipt-heading">Order #{o._id.slice(-7)}</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <small>{new Date(o.createdAt).toLocaleString()}</small>
+        {stage < 0 ? (
+          <h3>{o.status}</h3>
+        ) : (
+          <ol aria-label="Order progress">
+            {stages.map((label, i) => (
+              <li
+                key={label}
+                aria-current={i === stage ? "step" : undefined}
+                className={i <= stage ? "reached" : ""}
+              >
+                {label}
+              </li>
+            ))}
+          </ol>
+        )}
+        {o.method === "Demo" && (
+          <p className="simulation">
+            Simulation only · No charge or real delivery.
+          </p>
+        )}
+        <h3>Items</h3>
+        {o.lines.map((x) => (
+          <div className="charge" key={x.food}>
+            <span>
+              {x.qty} × {x.title}
+              <small>{money(x.price)} each</small>
+            </span>
+            <strong>{money(x.qty * x.price)}</strong>
+          </div>
+        ))}
+        <h3>Bill details</h3>
+        <div className="charge">
+          Subtotal<span>{money(o.subtotal)}</span>
+        </div>
+        {o.discount > 0 && (
+          <div className="charge saving">
+            Discount ({o.coupon})<span>−{money(o.discount)}</span>
+          </div>
+        )}
+        <div className="charge">
+          Delivery<span>{o.delivery ? money(o.delivery) : "Free"}</span>
+        </div>
+        <div className="charge">
+          Tax<span>{money(o.tax)}</span>
+        </div>
+        <div className="charge grand">
+          Order total<strong>{money(o.total)}</strong>
+        </div>
+        <h3>Payment</h3>
+        <p>
+          {o.method === "COD" ? "Cash on delivery" : o.method} · {o.payment}
+        </p>
+        <h3>Delivery address</h3>
+        <address>
+          {o.address.line}
+          <br />
+          {o.address.city} · {o.address.pin}
+          <br />
+          {o.address.phone}
+        </address>
+        <small>Order ID · {o._id}</small>
+      </Modal.Body>
+    </Modal>
+  );
+}
 export function Orders({ admin = false }) {
+  const [selected, selectOrder] = useState(null);
   const [page, set] = useState(1),
     result = useData((admin ? "/admin" : "") + "/orders?page=" + page, true),
     { run, busy, refresh, reload } = useStore();
@@ -365,7 +449,18 @@ export function Orders({ admin = false }) {
               });
             }
             return (
-              <section className="panel" key={o._id}>
+              <section
+                className="panel order-card"
+                key={o._id}
+                onClick={(event) => {
+                  if (
+                    event.currentTarget.contains(event.target) &&
+                    !event.target.closest("a,button") &&
+                    !window.getSelection()?.toString()
+                  )
+                    selectOrder(o._id);
+                }}
+              >
                 <div className="line">
                   <h3>
                     #{o._id.slice(-7)} · {o.status}
@@ -388,6 +483,15 @@ export function Orders({ admin = false }) {
                   </p>
                 )}
                 <div className="bar">
+                  <button
+                    type="button"
+                    className="view-order"
+                    aria-label={"View order #" + o._id.slice(-7)}
+                    onClick={() => selectOrder(o._id)}
+                  >
+                    View details{" "}
+                    <i className="bi bi-chevron-right" aria-hidden="true" />
+                  </button>
                   {admin && flow[o.status] && (
                     <button
                       disabled={busy}
@@ -413,6 +517,9 @@ export function Orders({ admin = false }) {
                       </button>
                     )}
                 </div>
+                {selected === o._id && (
+                  <Receipt order={o} close={() => selectOrder(null)} />
+                )}
               </section>
             );
           })}
