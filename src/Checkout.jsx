@@ -1,3 +1,4 @@
+import { Modal } from "react-bootstrap";
 import { Quantity } from "./components/Layouts/Cards";
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -140,18 +141,21 @@ export function Cart() {
   const { user, change, busy, run, reload } = useStore(),
     [code, apply] = useState(""),
     [chosen, select] = useState(""),
+    [demo, setDemo] = useState(false),
     [method, pay] = useState("COD"),
     nav = useNavigate();
   const result = useData("/cart?coupon=" + encodeURIComponent(code));
   const selected =
     user.addresses.find((a) => a._id === chosen) || user.addresses[0];
-  function submit(bill) {
+  function submit(bill, demoOutcome) {
+    setDemo(false);
     run(async () => {
       if (method === "Razorpay") await loadGateway();
       const {
         data: { order, key },
       } = await api.post("/orders", {
         address: selected._id,
+        demoOutcome,
         method,
         coupon: code,
         total: bill.total,
@@ -257,11 +261,14 @@ export function Cart() {
                       onChange={(e) => pay(e.target.value)}
                     >
                       <option value="COD">Cash on delivery</option>
-                      <option disabled={!b.online} value="Razorpay">
-                        {b.online
-                          ? "Razorpay · test mode"
-                          : "Razorpay · not configured"}
-                      </option>
+                      {b.demo && (
+                        <option value="Demo">
+                          Demo payment · no real money
+                        </option>
+                      )}
+                      {b.online && (
+                        <option value="Razorpay">Razorpay · test mode</option>
+                      )}
                     </select>
                   </label>
                   {!selected && <p>Add a delivery address first.</p>}
@@ -273,11 +280,55 @@ export function Cart() {
                   <button
                     className="w-100"
                     disabled={busy || !selected || b.version !== user.__v}
-                    onClick={() => submit(b)}
+                    onClick={() =>
+                      method === "Demo" ? setDemo(true) : submit(b)
+                    }
                   >
-                    {method === "COD" ? "Place order" : "Pay in test mode"} ·{" "}
-                    {money(b.total)}
+                    {method === "COD"
+                      ? "Place order"
+                      : method === "Demo"
+                        ? "Try demo payment"
+                        : "Pay in test mode"}{" "}
+                    · {money(b.total)}
                   </button>
+                  <Modal
+                    centered
+                    show={demo}
+                    onHide={() => setDemo(false)}
+                    aria-labelledby="demo-title"
+                  >
+                    <Modal.Header closeButton>
+                      <Modal.Title id="demo-title">Demo payment</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body className="demo-pay">
+                      <h3>{money(b.total)}</h3>
+                      <p>
+                        Choose a test result. No money will move and no food
+                        will be delivered.
+                      </p>
+                      <button
+                        className="btn btn-success"
+                        disabled={busy}
+                        onClick={() => submit(b, "Successful")}
+                      >
+                        Simulate success
+                      </button>
+                      <button
+                        className="btn btn-outline-danger"
+                        disabled={busy}
+                        onClick={() => submit(b, "Declined")}
+                      >
+                        Simulate decline
+                      </button>
+                      <button
+                        className="btn btn-light"
+                        disabled={busy}
+                        onClick={() => submit(b, "Cancelled")}
+                      >
+                        Cancel demo payment
+                      </button>
+                    </Modal.Body>
+                  </Modal>
                 </>
               )}
             </Load>
@@ -328,6 +379,14 @@ export function Orders({ admin = false }) {
                 </p>
                 <p>{o.lines.map((x) => x.qty + " × " + x.title).join(" · ")}</p>
                 <p>{address(o.address)}</p>
+                {o.method === "Demo" && (
+                  <p>
+                    Simulation only · No charge or real delivery.{" "}
+                    {o.payment !== "Successful" && !admin && (
+                      <Link to="/cart">Return to cart</Link>
+                    )}
+                  </p>
+                )}
                 <div className="bar">
                   {admin && flow[o.status] && (
                     <button

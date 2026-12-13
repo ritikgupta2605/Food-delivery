@@ -1,3 +1,4 @@
+import { checkout } from "./controllers/orders.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
@@ -169,6 +170,28 @@ test("store integration with isolated Mongo replica set", async (t) => {
     },
   );
 
+  await t.test("Demo is opt-in and cannot inflate revenue", async () => {
+    const data = {
+      ...(await cart()),
+      method: "Demo",
+      demoOutcome: "Successful",
+    };
+    const revenue = (await admin("get", "admin/stats")).revenue;
+    env.DEMO_PAYMENTS = "false";
+    await customer("post", "orders", data, 403);
+    env.DEMO_PAYMENTS = "true";
+    const user = await User.findOne({ "addresses._id": address });
+    await assert.rejects(
+      checkout({ user, body: { ...data, demoOutcome: "Paid" } }, {}),
+      { name: "ZodError" },
+    );
+    const { order } = await customer("post", "orders", data);
+    assert.equal(order.payment, "Successful");
+    for (const status of ["Preparing", "Out for delivery", "Delivered"])
+      await admin("patch", "orders/" + order._id, { status });
+    assert.equal((await admin("get", "admin/stats")).revenue, revenue);
+    env.DEMO_PAYMENTS = "false";
+  });
   await t.test("webhook rejects forgeries and handles retries", async () => {
     env.RAZORPAY_WEBHOOK_SECRET = "fixture";
     global.fetch = async () => Response.json({ id: "order_webhook" });

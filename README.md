@@ -12,7 +12,7 @@ npm ci --prefix server
 npm run demo
 ```
 
-Open http://localhost:3000 and choose Login → Sign up. The console prints a temporary admin email and random password. Use a separate browser session for the manager. The demo downloads a MongoDB binary on first launch and runs an isolated single-node replica set. It deliberately disables email, uploads and online payments. Use cash on delivery. Ctrl+C ends the demo and discards its data. Ports 3000 and 5000 must be free.
+Open http://localhost:3000 and choose Login → Sign up. The console prints a temporary admin email and random password. Use a separate browser session for the manager. The demo downloads a MongoDB binary on first launch and runs an isolated single-node replica set. It deliberately disables email, uploads and online payments. Use cash on delivery or choose Demo payment and select a simulated success, decline or cancellation. No money moves. Simulated orders are labeled Demo and excluded from revenue. Declined and cancelled attempts retain the cart. The simulator is enabled by npm run demo, disabled by default for persistent servers and blocked on Render and in production. Ctrl+C ends the demo and discards its data. Ports 3000 and 5000 must be free.
 
 Try searching for Crispy, opening the item, writing a review, saving it to the wishlist and adding it to the bag. Add an Indian address, apply TASTY10 and place a cash order. In Admin → Orders, mark it Preparing, Out for delivery and Delivered. The customer's Orders screen polls every 20 seconds. The dashboard counts paid orders as revenue and shows the last seven dates with sales in IST.
 

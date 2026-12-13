@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 const db = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 const adminPass = randomBytes(16).toString("hex");
 Object.assign(process.env, {
+  NODE_ENV: "test",
+  DEMO_PAYMENTS: "true",
   JWT_SECRET: randomBytes(40).toString("hex"),
   MONGO_URI: db.getUri(),
   ADMIN_EMAIL: "admin@example.org",
@@ -159,6 +161,25 @@ try {
     await p.getByText(/Place order/).click();
     await p.getByText(/Placed/).waitFor();
     await responsive();
+    await open("menu");
+    await click("Add to cart");
+    await p.locator(".cart-shortcut").click();
+    for (const [action, result] of [
+      ["Simulate decline", "Declined"],
+      ["Cancel demo payment", "Cancelled"],
+      ["Simulate success", "Successful"],
+    ]) {
+      await p.getByLabel("Payment method").selectOption("Demo");
+      await p.getByText(/Try demo payment/).click();
+      await click(action);
+      await p
+        .getByText("Demo · " + result, { exact: false })
+        .first()
+        .waitFor();
+      await open("cart");
+    }
+    await p.getByText("Your cart is empty.").waitFor();
+    console.log("Demo payment outcomes passed");
     await open("blog");
     await p.getByText("Very fresh").waitFor();
     await responsive();

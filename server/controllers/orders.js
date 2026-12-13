@@ -34,9 +34,15 @@ async function quote(u, code = "") {
     version: u.__v,
   };
 }
+function demoEnabled() {
+  return (
+    env.DEMO_PAYMENTS === "true" && env.NODE_ENV !== "production" && !env.RENDER
+  );
+}
 export async function preview(req, res) {
   res.json({
     ...(await quote(req.user, req.query.coupon)),
+    demo: demoEnabled(),
     online: Boolean(
       env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") && env.RAZORPAY_KEY_SECRET,
     ),
@@ -101,7 +107,7 @@ export async function checkout(req, res) {
     b = req.body;
   const address = u.addresses.id(id.parse(b.address));
   check(address, "Select a saved address");
-  const method = z.enum(["COD", "Razorpay"]).parse(b.method);
+  const method = z.enum(["COD", "Razorpay", "Demo"]).parse(b.method);
   const bill = await quote(u, b.coupon);
   check(
     bill.lines.length &&
@@ -121,6 +127,15 @@ export async function checkout(req, res) {
     status: "Placed",
     payment: "Due",
   });
+  if (method === "Demo") {
+    check(demoEnabled(), "Demo payments disabled", 403);
+    const outcome = z
+      .enum(["Successful", "Declined", "Cancelled"])
+      .parse(b.demoOutcome);
+    o.payment = outcome;
+    o.status = outcome === "Successful" ? "Placed" : "Cancelled";
+    o.paymentId = "demo_" + crypto.randomUUID();
+  }
   if (method === "Razorpay") {
     const remote = await gateway("orders", {
       amount: o.total,
@@ -134,7 +149,10 @@ export async function checkout(req, res) {
   await mongoose.connection.transaction(async (session) => {
     const result = await User.updateOne(
       { _id: u.id, __v: u.__v },
-      { $inc: { __v: 1 }, ...(method === "COD" ? { $set: { cart: [] } } : {}) },
+      {
+        $inc: { __v: 1 },
+        ...(o.status === "Placed" ? { $set: { cart: [] } } : {}),
+      },
       { session },
     );
     check(result.modifiedCount, "Checkout already submitted", 409);
@@ -259,7 +277,7 @@ export async function status(req, res) {
       403,
     );
   o.status = next;
-  if (next === "Delivered") o.payment = "Paid";
+  if (next === "Delivered" && o.method !== "Demo") o.payment = "Paid";
   if (next === "Cancelled") o.payment = "Cancelled";
   res.json(await o.save());
 }
