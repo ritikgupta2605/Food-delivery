@@ -180,6 +180,12 @@ test("store integration with isolated Mongo replica set", async (t) => {
     env.DEMO_PAYMENTS = "false";
     await customer("post", "orders", data, 403);
     env.DEMO_PAYMENTS = "true";
+    const previous = env.NODE_ENV;
+    env.NODE_ENV = "production";
+    env.PORTFOLIO_MODE = "false";
+    assert.equal((await customer("get", "cart")).demo, false);
+    env.PORTFOLIO_MODE = "true";
+    assert.equal((await customer("get", "cart")).demo, true);
     const user = await User.findOne({ "addresses._id": address });
     await assert.rejects(
       checkout({ user, body: { ...data, demoOutcome: "Paid" } }, {}),
@@ -191,6 +197,9 @@ test("store integration with isolated Mongo replica set", async (t) => {
       await admin("patch", "orders/" + order._id, { status });
     assert.equal((await admin("get", "admin/stats")).revenue, revenue);
     env.DEMO_PAYMENTS = "false";
+    delete env.PORTFOLIO_MODE;
+    if (previous === undefined) delete env.NODE_ENV;
+    else env.NODE_ENV = previous;
   });
   await t.test("webhook rejects forgeries and handles retries", async () => {
     env.RAZORPAY_WEBHOOK_SECRET = "fixture";

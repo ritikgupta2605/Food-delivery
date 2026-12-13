@@ -36,13 +36,16 @@ async function quote(u, code = "") {
 }
 function demoEnabled() {
   return (
-    env.DEMO_PAYMENTS === "true" && env.NODE_ENV !== "production" && !env.RENDER
+    env.DEMO_PAYMENTS === "true" &&
+    (env.PORTFOLIO_MODE === "true" ||
+      (env.NODE_ENV !== "production" && !env.RENDER))
   );
 }
 export async function preview(req, res) {
   res.json({
     ...(await quote(req.user, req.query.coupon)),
     demo: demoEnabled(),
+    portfolio: env.PORTFOLIO_MODE === "true",
     online: Boolean(
       env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") && env.RAZORPAY_KEY_SECRET,
     ),

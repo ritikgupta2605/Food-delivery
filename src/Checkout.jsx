@@ -254,6 +254,12 @@ export function Cart() {
                       </div>
                     ),
                   )}
+                  {b.portfolio && (
+                    <p className="alert alert-warning">
+                      Portfolio demo only. Use fictional delivery details. No
+                      payments or deliveries will be made.
+                    </p>
+                  )}
                   <label>
                     Payment method
                     <select
