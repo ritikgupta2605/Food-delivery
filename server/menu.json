@@ -1,0 +1,58 @@
+[
+  {
+    "image": "/menu/burger-11.jpg",
+    "title": "Crispy Burger",
+    "paragraph": "Chicken breast, chilli sauce, tomatoes, pickles, coleslaw",
+    "price": 9915,
+    "category": "Classics"
+  },
+  {
+    "image": "/menu/burger-12.jpg",
+    "title": "Ultimate Bacon",
+    "paragraph": "House patty, cheddar cheese, bacon, onion, mustard",
+    "price": 9932,
+    "category": "Loaded"
+  },
+  {
+    "image": "/menu/burger-13.jpg",
+    "title": "Black Sheep",
+    "paragraph": "American cheese, tomato relish, avocado, lettuce, red onion",
+    "price": 6915,
+    "category": "Classics"
+  },
+  {
+    "image": "/menu/burger-14.jpg",
+    "title": "Vegan Burger",
+    "paragraph": "Plant patty, lettuce, tomato and mustard",
+    "price": 9925,
+    "category": "Plant based"
+  },
+  {
+    "image": "/menu/burger-15.jpg",
+    "title": "Double Burger",
+    "paragraph": "2 patties, cheddar cheese, mustard, pickles, tomatoes",
+    "price": 5925,
+    "category": "Loaded"
+  },
+  {
+    "image": "/menu/burger-16.jpg",
+    "title": "Turkey Burger",
+    "paragraph": "Turkey, cheddar cheese, onion, lettuce, tomatoes, pickles",
+    "price": 7918,
+    "category": "Classics"
+  },
+  {
+    "image": "/menu/burger-17.jpg",
+    "title": "Smokey House",
+    "paragraph": "patty, cheddar cheese, onion, lettuce, tomatoes, pickles",
+    "price": 9919,
+    "category": "Classics"
+  },
+  {
+    "image": "/menu/burger-18.jpg",
+    "title": "Classic Burger",
+    "paragraph": "cheddar cheese, ketchup, mustard, pickles, onion",
+    "price": 8912,
+    "category": "Classics"
+  }
+]

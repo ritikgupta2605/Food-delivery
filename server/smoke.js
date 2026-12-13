@@ -1,0 +1,158 @@
+import { MongoMemoryReplSet } from "mongodb-memory-server-core";
+import { randomBytes } from "node:crypto";
+import { chromium } from "playwright";
+import { preview } from "vite";
+import mongoose from "mongoose";
+import assert from "node:assert/strict";
+const db = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+const adminPass = randomBytes(16).toString("hex");
+Object.assign(process.env, {
+  JWT_SECRET: randomBytes(40).toString("hex"),
+  MONGO_URI: db.getUri(),
+  ADMIN_EMAIL: "admin@example.org",
+  ADMIN_PASSWORD: adminPass,
+  CLIENT_URL: "http://localhost:3000",
+  RAZORPAY_KEY_ID: "",
+  RAZORPAY_KEY_SECRET: "",
+  CLOUDINARY_URL: "",
+  SMTP_URL: "",
+  RESEND_API_KEY: "",
+});
+let browser, web, api;
+try {
+  await import("./seed.js");
+  await mongoose.connect(process.env.MONGO_URI);
+  api = (await import("./app.js")).default.listen(5000);
+  web = await preview({
+    root: "..",
+    preview: { host: "localhost", port: 3000, strictPort: true },
+  });
+  browser = await chromium.launch({ channel: "chrome", headless: true });
+  const p = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  p.setDefaultTimeout(6500);
+  const errors = [];
+  p.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.log(e.message);
+  });
+  p.on("response", (r) => {
+    if (r.status() >= 400) console.log(r.status(), r.url());
+  });
+  await p.route("https://fonts.googleapis.com/**", (r) => r.abort());
+  const open = async (path) => {
+    await p.goto("http://localhost:3000/" + path, {
+      waitUntil: "domcontentloaded",
+    });
+    await p.waitForSelector("#root > :first-child");
+    await p.waitForTimeout(160);
+  };
+  const click = (t) => p.getByText(t, { exact: true }).first().click();
+  const fill = (k, v) => p.locator("[name=" + k + "]").fill(v);
+  async function responsive() {
+    for (const width of [320, 390, 768, 1024, 1366, 1920]) {
+      await p.setViewportSize({ width, height: 800 });
+      await p.waitForTimeout(60);
+      const size = await p.evaluate(() => document.documentElement.scrollWidth);
+      if (size > width + 1)
+        errors.push(p.url() + " " + width + " overflow " + size);
+    }
+    await p.setViewportSize({ width: 390, height: 820 });
+    console.log("Checked", p.url());
+  }
+  try {
+    for (const route of [
+      "",
+      "about",
+      "shop",
+      "blog",
+      "contact",
+      "login",
+      "signup",
+    ]) {
+      await open(route);
+      await responsive();
+    }
+    const inputs = p.locator("form input");
+    for (const [i, v] of [
+      "Test Person",
+      "buyer@example.org",
+      adminPass,
+      adminPass,
+    ].entries())
+      await inputs.nth(i).fill(v);
+    await click("Sign Up");
+    await p.getByText("Crispy Burger").first().waitFor();
+    await responsive();
+    await p.locator(".navbar-toggler").click();
+    await p.locator(".navbar-collapse.show").waitFor();
+    await p.locator(".navbar-toggler").click();
+    await click("Crispy Burger");
+    await p.locator("textarea").fill("Very fresh");
+    await click("Save review");
+    await p.getByText("Very fresh").first().waitFor();
+    await responsive();
+    await p.getByLabel("Wishlist", { exact: true }).first().click();
+    await p.waitForSelector("[aria-pressed=true]");
+    await click("Add to bag");
+    await p.getByText("Add to bag (1)").waitFor();
+    for (const r of ["wishlist", "profile", "cart"]) {
+      await open(r);
+      await responsive();
+    }
+    for (const [k, v] of Object.entries({
+      line: "12 Sample Road",
+      city: "Delhi",
+      pin: "110001",
+      phone: "9000000000",
+    }))
+      await fill(k, v);
+    await click("Add address");
+    await p.getByText(/12 Sample Road/).waitFor();
+    await fill("code", "TASTY10");
+    await click("Apply");
+    await p.getByText("−₹9.92").waitFor();
+    await responsive();
+    await p.getByText(/Place order/).click();
+    await p.getByText(/Placed/).waitFor();
+    await responsive();
+    await open("blog");
+    await p.getByText("Very fresh").waitFor();
+    await responsive();
+    await open("login");
+    await inputs.first().fill("admin@example.org");
+    await inputs.nth(1).fill(adminPass);
+    await p.locator("form button").click();
+    await p.waitForURL("**/menu");
+    await open("admin");
+    await responsive();
+    for (const t of ["Menu", "Users", "Orders"]) {
+      await p.getByRole("button", { name: t, exact: true }).click();
+      await p.waitForTimeout(180);
+      await responsive();
+      if (t === "Menu") {
+        await fill("title", "Test Burger");
+        await fill("paragraph", "A burger");
+        await fill("price", "123");
+        await click("Save food");
+        await p.getByText("Next", { exact: true }).click();
+        await p.getByText(/Test Burger/).waitFor();
+        await click("Edit");
+        await fill("title", "New burger");
+        await click("Save food");
+        await p.getByText(/New burger/).waitFor();
+      }
+    }
+    await click("Mark Preparing");
+    await p.getByText("Mark Out for delivery").waitFor();
+    assert.deepEqual(errors, []);
+  } catch (e) {
+    console.log(errors, (await p.locator("body").innerText()).slice(0, 600));
+    throw e;
+  }
+} finally {
+  await browser?.close();
+  web?.httpServer.close();
+  api?.close();
+  await mongoose.disconnect();
+  await db.stop();
+}

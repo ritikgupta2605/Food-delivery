@@ -1,0 +1,231 @@
+body {
+  overflow-wrap: anywhere;
+}
+header {
+  min-height: 84px;
+}
+header .navbar,
+header .navbar.sticky {
+  position: fixed;
+  inset: 0 0 auto;
+  background: white;
+  box-shadow: 0 2px 16px #46270910;
+  max-height: 95dvh;
+  overflow: auto;
+  animation: none;
+}
+header .logo img {
+  max-height: 58px;
+}
+header .navbar .nav-link {
+  font-size: 1rem;
+  color: #432218;
+  padding: 0.65rem !important;
+}
+header .navbar .nav-link:hover,
+.store a:hover {
+  color: #cc1823;
+}
+.hero_section {
+  padding-block: clamp(45px, 7vw, 110px);
+}
+.hero_section .hero_text h1 {
+  font-size: clamp(2.6rem, 7vw, 6rem);
+}
+.hero_section .hero_text h2,
+.contact_section h2,
+.shop_section h2,
+.menu_section h2 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+.hero_section .price_badge {
+  width: clamp(100px, 22vw, 170px);
+  height: auto;
+  aspect-ratio: 180/176;
+}
+.hero_section .badge_text h4 {
+  font-size: clamp(16px, 3vw, 26px);
+  margin: 0;
+}
+.store {
+  padding-block: clamp(24px, 4vw, 70px);
+  min-height: 60vh;
+  color: #42241a;
+}
+.store h1 {
+  margin-bottom: 1.4rem;
+}
+.store a {
+  color: #7f2417;
+  font-weight: 600;
+}
+.store .panel,
+.store .card,
+.auth_container {
+  background: white;
+  border: 1px solid #eedfd5;
+  box-shadow: 0 7px 28px #4922090c;
+  border-radius: 18px;
+}
+.panel {
+  padding: clamp(14px, 2vw, 28px);
+  margin-bottom: 18px;
+  scroll-margin-top: 100px;
+}
+.bar,
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.line {
+  justify-content: space-between;
+  padding-block: 14px;
+  border-bottom: 1px solid #eee;
+}
+.store button,
+.auth_container button {
+  font-weight: 600;
+  border: none;
+  background: #bf1520;
+  color: white;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  padding: 9px 15px;
+}
+.store button.soft {
+  color: #9e101b;
+  background: #fff0e4;
+}
+.store button:hover {
+  background: #ffbf29;
+  color: #351909;
+}
+.store button:disabled {
+  opacity: 0.55;
+}
+.store :is(input:not([type="radio"]), textarea, select),
+.auth_container input {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  font-size: 16px;
+  background: white;
+  color: #40251c;
+  border: 1px solid #decfc5;
+  border-radius: 10px;
+  padding: 10px;
+  margin-block: 6px;
+  min-height: 46px;
+}
+.store label {
+  display: block;
+  width: 100%;
+  margin-block: 10px;
+  font-weight: 500;
+}
+.store .bar :is(input, select) {
+  flex: 1 1 145px;
+}
+.store .filters input {
+  flex: 3 1 280px;
+}
+.filters {
+  margin: 12px auto 24px;
+}
+.split,
+.metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(15px, 3vw, 44px);
+  align-items: start;
+  margin-top: 20px;
+}
+.metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.thumb {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.store .card-img-top {
+  aspect-ratio: 5/4;
+  object-fit: cover;
+}
+.auth_page_wrapper {
+  background: #fff7ed;
+  padding: 16px;
+}
+.auth_container {
+  width: 100%;
+  min-width: 0;
+}
+.notice,
+.progressbar {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  max-width: 94vw;
+}
+.progressbar {
+  background: #ffc833;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+}
+@media (max-width: 991px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero_section {
+    background-attachment: scroll;
+  }
+  .store .card-body {
+    padding: 16px;
+  }
+}
+@media (max-width: 575px) {
+  .container {
+    padding-inline: 18px;
+  }
+  .store .bar button {
+    padding: 8px 12px;
+  }
+  .store .filters select {
+    flex-basis: 120px;
+  }
+  .store .filters input {
+    flex-basis: 100%;
+  }
+  .auth_container {
+    padding: 20px;
+  }
+  .store .line .bar {
+    width: 100%;
+  }
+  header .navbar .nav-link {
+    min-height: 44px;
+  }
+  .hero_section .hero_text h1 {
+    font-size: 12vw;
+  }
+}
+
+.blog_section .carousel-caption {
+  position: static;
+  margin: auto;
+  width: 76%;
+}
+.blog_section .item_rating {
+  color: #ffc833;
+}
+.blog_section {
+  min-height: 50vh;
+  background-color: #351909;
+  background-blend-mode: multiply;
+}
