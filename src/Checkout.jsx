@@ -1,3 +1,4 @@
+import { Quantity } from "./components/Layouts/Cards";
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { api, useData, useStore, money, Load, Pages } from "./store";
@@ -204,20 +205,14 @@ export function Cart() {
                         {title} · {money(price * qty)}
                       </strong>
                       <div className="bar">
-                        {[-1, 1, 0].map((n) => (
-                          <React.Fragment key={n}>
-                            {n === 1 && qty}
-                            <button
-                              className="soft"
-                              disabled={busy || (qty >= 30 && n === 1)}
-                              onClick={() =>
-                                change("cart", { food, qty: n ? qty + n : 0 })
-                              }
-                            >
-                              {n === 0 ? "Remove" : n === 1 ? "+" : "−"}
-                            </button>
-                          </React.Fragment>
-                        ))}
+                        <Quantity food={food} title={title} />
+                        <button
+                          className="soft"
+                          disabled={busy}
+                          onClick={() => change("cart", { food, qty: 0 })}
+                        >
+                          Remove
+                        </button>
                       </div>
                     </div>
                   ))}

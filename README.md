@@ -47,4 +47,4 @@ npm run smoke
 npm run build
 ```
 
-The API tests use real temporary MongoDB transactions, Supertest, an isolated Razorpay HTTP fixture and real HMAC checks. The smoke test requires Chrome and free ports 3000 and 5000. It exercises the production bundle with a temporary API and checks document width at 320, 390, 768, 1024, 1366 and 1920 CSS pixels. These tests do not contact the external payment, email or image services.
+The API tests use real temporary MongoDB transactions, Supertest, an isolated Razorpay HTTP fixture and real HMAC checks. The smoke test requires Chrome and free ports 3101 and 5101. It exercises the production bundle with a temporary API and checks document width at 320, 390, 768, 1024, 1366 and 1920 CSS pixels. These tests do not contact the external payment, email or image services.

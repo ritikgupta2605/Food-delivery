@@ -16,7 +16,7 @@
     "build": "vite build",
     "test": "npm --prefix server test",
     "demo": "vite build --mode demo && npm --prefix server run demo",
-    "smoke": "npm run build && npm --prefix server run smoke"
+    "smoke": "vite build --mode smoke --outDir dist-smoke && npm --prefix server run smoke"
   },
   "browserslist": {
     "production": [

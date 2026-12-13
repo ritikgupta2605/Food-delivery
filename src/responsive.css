@@ -229,3 +229,22 @@ header .navbar .nav-link:hover,
   background-color: #351909;
   background-blend-mode: multiply;
 }
+
+.store .quantity {
+  display: inline-flex;
+  align-items: center;
+  background: #fff2de;
+  border-radius: 12px;
+  color: #502314;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.store .quantity output {
+  min-width: 38px;
+  text-align: center;
+}
+.store .quantity button {
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+}

@@ -7,3 +7,4 @@ coverage/
 .netlify/
 .DS_Store
 dist/
+dist-smoke/

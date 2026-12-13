@@ -11,7 +11,7 @@ Object.assign(process.env, {
   MONGO_URI: db.getUri(),
   ADMIN_EMAIL: "admin@example.org",
   ADMIN_PASSWORD: adminPass,
-  CLIENT_URL: "http://localhost:3000",
+  CLIENT_URL: "http://localhost:3101",
   RAZORPAY_KEY_ID: "",
   RAZORPAY_KEY_SECRET: "",
   CLOUDINARY_URL: "",
@@ -22,10 +22,11 @@ let browser, web, api;
 try {
   await import("./seed.js");
   await mongoose.connect(process.env.MONGO_URI);
-  api = (await import("./app.js")).default.listen(5000);
+  api = (await import("./app.js")).default.listen(5101);
   web = await preview({
     root: "..",
-    preview: { host: "localhost", port: 3000, strictPort: true },
+    build: { outDir: "dist-smoke" },
+    preview: { host: "localhost", port: 3101, strictPort: true },
   });
   browser = await chromium.launch({ channel: "chrome", headless: true });
   const p = await browser.newPage({ viewport: { width: 360, height: 800 } });
@@ -40,7 +41,7 @@ try {
   });
   await p.route("https://fonts.googleapis.com/**", (r) => r.abort());
   const open = async (path) => {
-    await p.goto("http://localhost:3000/" + path, {
+    await p.goto("http://localhost:3101/" + path, {
       waitUntil: "domcontentloaded",
     });
     await p.waitForSelector("#root > :first-child");
@@ -94,7 +95,36 @@ try {
     await p.getByLabel("Wishlist", { exact: true }).first().click();
     await p.waitForSelector("[aria-pressed=true]");
     await click("Add to bag");
-    await p.getByText("Add to bag (1)").waitFor();
+
+    const quantity = async (n) =>
+      p.locator(".quantity").getByText(String(n), { exact: true }).waitFor();
+    const adjust = async (dir, n) => {
+      await p.getByRole("button", { name: dir + " Crispy Burger" }).click();
+      if (n) await quantity(n);
+      else await p.getByText("Add to bag", { exact: true }).first().waitFor();
+    };
+    await quantity(1);
+    await adjust("Increase", 2);
+    await open("menu");
+    await quantity(2);
+    await adjust("Decrease", 1);
+    await open("wishlist");
+    await quantity(1);
+    await adjust("Decrease", 0);
+    await open("cart");
+    await p.getByText("Your bag is empty.").waitFor();
+    await open("menu");
+    await click("Add to bag");
+    await quantity(1);
+    await adjust("Increase", 2);
+    await open("cart");
+    await p.getByText("Crispy Burger · ₹198.30").waitFor();
+    await adjust("Decrease", 1);
+    await p.getByText("Crispy Burger · ₹99.15").waitFor();
+    console.log(
+      "Quantity and totals confirmed across details, menu, wishlist and cart",
+    );
+
     for (const r of ["wishlist", "profile", "cart"]) {
       await open(r);
       await responsive();

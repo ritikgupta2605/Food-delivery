@@ -2,18 +2,43 @@ import React from "react";
 import { Col, Card } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useStore, money } from "../../store";
-export function Actions({ food }) {
+export function Quantity({ food, title }) {
   const { user, busy, change } = useStore();
   const qty = user?.cart.find((x) => x.food === food)?.qty || 0;
+  const adjust = (delta) => change("cart", { food, qty: qty + delta });
+  if (!qty)
+    return (
+      <button disabled={busy} onClick={() => adjust(1)}>
+        <i className="bi bi-bag" /> Add to bag
+      </button>
+    );
+  return (
+    <div className="quantity" role="group" aria-label={title + " quantity"}>
+      <button
+        disabled={busy}
+        title={qty === 1 ? "Remove from bag" : "Decrease quantity"}
+        aria-label={"Decrease " + title}
+        onClick={() => adjust(-1)}
+      >
+        −
+      </button>
+      <output aria-live="polite">{qty}</output>
+      <button
+        disabled={busy || qty >= 30}
+        aria-label={"Increase " + title}
+        onClick={() => adjust(1)}
+      >
+        +
+      </button>
+    </div>
+  );
+}
+export function Actions({ food, title }) {
+  const { user, busy, change } = useStore();
   const liked = user?.wishlist.includes(food);
   return (
     <div className="bar">
-      <button
-        disabled={busy || qty >= 30}
-        onClick={() => change("cart", { food, qty: qty + 1 })}
-      >
-        <i className="bi bi-bag" /> Add to bag {qty ? "(" + qty + ")" : ""}
-      </button>
+      <Quantity food={food} title={title} />
       <button
         className="soft"
         disabled={busy}
@@ -48,7 +73,7 @@ export default function Cards({ item }) {
             <Link to={"/food/" + _id}>{title}</Link>
           </Card.Title>
           <Card.Text className="flex-grow-1">{paragraph}</Card.Text>
-          <Actions food={_id} />
+          <Actions food={_id} title={title} />
         </Card.Body>
       </Card>
     </Col>

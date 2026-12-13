@@ -107,7 +107,7 @@ export function Details() {
                 <h1>{f.title}</h1>
                 <p>{f.paragraph}</p>
                 <h3>{money(f.price)}</h3>
-                <Actions food={id} />
+                <Actions food={id} title={f.title} />
                 <h3 className="mt-4">Reviews ({f.reviews.length})</h3>
                 {user ? (
                   <form
