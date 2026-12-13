@@ -45,9 +45,11 @@ export function Provider({ children }) {
   useEffect(() => {
     if (sessionStorage.token) run(reload).finally(() => start(true));
   }, []);
-  function authenticate(path, data, done) {
+  function authenticate(path, data, done, onChallenge) {
     run(async () => {
-      sessionStorage.token = (await api.post("/" + path, data)).data.token;
+      const result = (await api.post("/" + path, data)).data;
+      if (result.verificationRequired) return onChallenge();
+      sessionStorage.token = result.token;
       await reload();
       done();
     });

@@ -346,3 +346,9 @@ body:has(.cart-dock) .scroll_top {
     }
   }
 }
+
+/* Reserve the bottom corner for the hosting badge on narrow screens. */
+@media (max-width: 1000px) {
+  .cart-shortcut { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  html:has(.cart-dock) { scroll-padding-bottom: calc(166px + env(safe-area-inset-bottom)); }
+}

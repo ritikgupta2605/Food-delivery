@@ -17,7 +17,7 @@ Object.assign(process.env, {
   RAZORPAY_KEY_ID: "",
   RAZORPAY_KEY_SECRET: "",
   CLOUDINARY_URL: "",
-  SMTP_URL: "",
+  BREVO_API_KEY: "", REQUIRE_EMAIL_OTP: "false", SMTP_URL: "",
   RESEND_API_KEY: "",
 });
 let browser, web, api;
@@ -83,7 +83,23 @@ try {
       adminPass,
     ].entries())
       await inputs.nth(i).fill(v);
+    const originalFetch = global.fetch;
+    let otp;
+    process.env.BREVO_API_KEY = "test";
+    process.env.MAIL_FROM = "test@example.org";
+    global.fetch = async (url, opts) => {
+      if (url !== "https://api.brevo.com/v3/smtp/email") return originalFetch(url, opts);
+      otp = JSON.parse(opts.body).textContent.match(/[0-9]{6}/)[0];
+      return Response.json({});
+    };
     await click("Sign Up");
+    const code = p.getByLabel("Email verification code");
+    await code.waitFor();
+    await responsive();
+    await code.fill(otp);
+    await click("Verify & sign up");
+    global.fetch = originalFetch;
+    process.env.BREVO_API_KEY = process.env.MAIL_FROM = "";
     await p.getByText("Crispy Burger").first().waitFor();
     await responsive();
     await click("Account");

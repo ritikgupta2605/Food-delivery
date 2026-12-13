@@ -15,7 +15,7 @@ Object.assign(process.env, {
   NODE_ENV: "test",
   DEMO_PAYMENTS: "true",
   RESEND_API_KEY: "",
-  SMTP_URL: "",
+  BREVO_API_KEY: "", REQUIRE_EMAIL_OTP: "false", SMTP_URL: "",
   CLOUDINARY_URL: "",
   RAZORPAY_KEY_ID: "",
   RAZORPAY_KEY_SECRET: "",

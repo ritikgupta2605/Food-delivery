@@ -103,19 +103,46 @@ body :is(h1, h2, h3, h4, h5, h6) {
 }
 .footnote {
   margin-top: auto;
-  padding: 26px 0;
-  border-top: 1px solid var(--hair);
-  font-size: 14px;
+  padding: 30px 0 calc(76px + env(safe-area-inset-bottom));
+  border-top: 1px solid #f2e5db;
+  background: #fff9f4;
   color: var(--muted);
 }
 .footnote .container {
-  gap: clamp(12px, 3vw, 32px);
   flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
 }
-.footnote strong {
-  margin-right: auto;
+.footnote a {
   color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
+.footnote strong { font-size: 21px; letter-spacing: -.04em; }
+.footer-brand { gap: 12px; }
+.footnote nav { display: flex; gap: 32px; }
+.footnote small {
+  width: 100%;
+  border-top: 1px solid #eddcd0;
+  padding-top: 16px;
+}
+@media (max-width: 600px) {
+  .footnote .container { flex-direction: column; text-align: center; gap: 10px; }
+  .footnote nav { width: min(100%, 320px); gap: 0; justify-content: space-around; }
+}
+.auth_container .otp-actions button {
+  background: transparent;
+  color: var(--accent);
+  font-size: 14px;
+  padding: 8px;
+  min-height: 44px;
+}
+.auth_container .otp-actions button:disabled { color: var(--muted); }
+.auth_container [autocomplete="one-time-code"] { text-align:center; font-size:22px; letter-spacing:.25em; }
+.auth_container p { overflow-wrap: anywhere; }
 /* Home */
 .welcome {
   margin-top: 26px;

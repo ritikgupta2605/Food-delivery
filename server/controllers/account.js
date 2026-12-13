@@ -1,3 +1,4 @@
+import { requestCode, verifyCode } from "./verification.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
@@ -14,8 +15,18 @@ export async function sign(req, res) {
   const pass = password.parse(req.body.password);
   let user;
   if (req.path === "/register") {
+    const fullName = name.parse(req.body.name);
+    const verify = env.REQUIRE_EMAIL_OTP === "true" || env.BREVO_API_KEY || env.RESEND_API_KEY || env.SMTP_URL;
+    if (verify) {
+      if (req.body.otp === undefined) {
+        await requestCode(email);
+        return res.status(202).json({ verificationRequired: true });
+      }
+      await verifyCode(email, req.body.otp);
+    }
     user = await User.create({
-      name: name.parse(req.body.name),
+      name: fullName,
+      emailVerifiedAt: verify ? new Date() : undefined,
       email,
       hash: await bcrypt.hash(pass, 12),
     });

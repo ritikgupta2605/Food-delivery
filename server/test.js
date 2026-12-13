@@ -18,7 +18,7 @@ test("store integration with isolated Mongo replica set", async (t) => {
   });
   Object.assign(env, {
     JWT_SECRET: crypto.randomBytes(32).toString("hex"),
-    SMTP_URL: "",
+    BREVO_API_KEY: "", REQUIRE_EMAIL_OTP: "false", SMTP_URL: "",
     RESEND_API_KEY: "",
     RAZORPAY_KEY_ID: "rzp_test_fixture",
     RAZORPAY_KEY_SECRET: "test",
@@ -39,6 +39,34 @@ test("store integration with isolated Mongo replica set", async (t) => {
       email: "user@example.org",
       password: "example123",
     };
+  await t.test("Signup OTP delivery, cooldown, lockout, expiration, single use", async () => {
+    env.BREVO_API_KEY = "test";
+    env.MAIL_FROM = "test@example.org";
+    const { SignupCode } = await import("./models/index.js");
+    const email = "verify@example.org";
+    const register = (status, otp) => guest("post", "register", {...info, email, otp}, status);
+    let code;
+    global.fetch = async () => new Response(null, {status: 503});
+    await register(503);
+    global.fetch = async (_, options) => {
+      code = JSON.parse(options.body).textContent.match(/[0-9]{6}/)[0];
+      return Response.json({});
+    };
+    assert.deepEqual(await register(202), {verificationRequired:true});
+    await register(429);
+    for (let i=0; i<5; i++) await register(400, "000000");
+    await register(400, code);
+    await SignupCode.updateOne({_id:email}, {attempts:0, expiresAt:new Date(0), sentAt:new Date(0)});
+    await register(400, code);
+    assert.equal(await User.exists({email}), null);
+    await register(202);
+    assert.ok((await register(200,code)).token);
+    await register(400,code);
+    assert.ok((await User.findOne({email})).emailVerifiedAt);
+    await User.deleteOne({email});
+    global.fetch = original;
+    env.BREVO_API_KEY = env.MAIL_FROM = "";
+  });
   const customer = call(
     (await guest("post", "register", { ...info, admin: true })).token,
   );

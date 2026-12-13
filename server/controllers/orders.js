@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import mongoose from "mongoose";
-import mail from "nodemailer";
+import { sendMail } from "../mail.js";
 import { z } from "zod";
 import { Food, Order, User } from "../models/index.js";
 import { check, env } from "../config.js";
@@ -89,18 +89,7 @@ async function notify(o) {
       " · " +
       o.method,
   };
-  if (env.RESEND_API_KEY) {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + env.RESEND_API_KEY,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(message),
-    });
-    if (!r.ok) throw Error();
-  } else if (env.SMTP_URL)
-    await mail.createTransport(env.SMTP_URL).sendMail(message);
+  if (env.MAIL_FROM) await sendMail(message);
 }
 function confirm(o) {
   notify(o).catch(() => console.error("Confirmation email failed", o.id));

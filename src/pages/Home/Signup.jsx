@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useStore } from "../../store";
 
@@ -10,6 +10,23 @@ const Signup = () => {
   const { authenticate, busy } = useStore();
   const navigate = useNavigate();
 
+  const [pending, setPending] = useState(false);
+  const [code, setCode] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
+
+  function submit(otp) {
+    authenticate("register", { name, email, password, otp }, () => navigate("/menu"), () => {
+      setPending(true);
+      setCode("");
+      setSeconds(60);
+    });
+  }
+
   const handleSignup = async (e) => {
     e.preventDefault();
     if (password !== confirmPassword) {
@@ -17,16 +34,28 @@ const Signup = () => {
       return;
     }
 
-    await authenticate("register", { email, password, name }, () =>
-      navigate("/menu"),
-    );
+    submit(pending ? code : undefined);
   };
 
   return (
     <div className="auth_page_wrapper">
       <div className="auth_container">
-        <h2>Signup</h2>
+        <h2>{pending ? "Verify your email" : "Sign up"}</h2>
         <form onSubmit={handleSignup}>
+          {pending ? <>
+            <p role="status">Enter the 6-digit code sent to <strong>{email}</strong>. It expires in 10 minutes.</p>
+            <input aria-label="Email verification code" autoComplete="one-time-code"
+              inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoFocus
+              placeholder="000000" required value={code}
+              onChange={e => setCode(e.target.value.replace(/[^0-9]/g, ""))} />
+            <button disabled={busy || code.length !== 6}>Verify &amp; sign up</button>
+            <div className="otp-actions">
+              <button type="button" disabled={busy || !!seconds} onClick={() => submit()}>
+                {seconds ? "Resend in " + seconds + "s" : "Resend code"}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setPending(false)}>Change email</button>
+            </div>
+          </> : <>
           <input
             type="text"
             placeholder="Full Name"
@@ -59,6 +88,7 @@ const Signup = () => {
           <button disabled={busy} type="submit">
             Sign Up
           </button>
+          </>}
         </form>
         <p>
           Already have an account? <Link to="/login">Login</Link>

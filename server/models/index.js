@@ -6,6 +6,7 @@ export const User = model(
   new Schema(
     {
       name: String,
+      emailVerifiedAt: Date,
       email: { type: String, unique: true },
       hash: { type: String, select: false },
       admin: { type: Boolean, default: false },
@@ -63,3 +64,11 @@ export const Order = model(
     settings,
   ),
 );
+
+export const SignupCode = model("SignupCode", new Schema({
+  _id: String,
+  digest: String,
+  attempts: Number,
+  sentAt: Date,
+  expiresAt: { type: Date, expires: 0 },
+}));

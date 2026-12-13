@@ -48,3 +48,9 @@ npm run build
 ```
 
 The API tests use real temporary MongoDB transactions, Supertest, an isolated Razorpay HTTP fixture and real HMAC checks. The smoke test requires Chrome and free ports 3101 and 5101. It exercises the production bundle with a temporary API and checks document width at 320, 390, 768, 1024, 1366 and 1920 CSS pixels. These tests do not contact the external payment, email or image services.
+
+### Email verification for new accounts
+
+On Render, set BREVO_API_KEY and MAIL_FROM (a plain sender email verified in Brevo), then set REQUIRE_EMAIL_OTP=true to keep registration closed if credentials are removed. Save and redeploy. A configured Brevo, Resend or SMTP transport automatically requires OTP on signup. Without a transport and without the flag, demo registration remains available. Existing users continue to sign in with their password. Never put the key in Vite or Netlify.
+
+POST /api/register returns 202 with verificationRequired when a code is sent. Repeat with the original fields and the six-digit otp to create the account. Codes expire after ten minutes, allow five attempts and can be replaced after a minute.
