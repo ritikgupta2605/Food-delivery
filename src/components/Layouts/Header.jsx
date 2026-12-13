@@ -10,9 +10,13 @@ export default function Header() {
   return (
     <header className="topline">
       <nav className="container" aria-label="Main">
-        <Link className="brand" to="/" aria-label="Home">
+        <Link className="brand" to="/" aria-label="Tasty Burger">
           <img src={Logo} alt="Tasty Burger" />
         </Link>
+        <NavLink to="/" end>
+          <i className="bi bi-house" aria-hidden="true" />
+          Home
+        </NavLink>
         <NavLink to="/menu">
           <i className="bi bi-grid" />
           Menu

@@ -533,3 +533,17 @@ body :is(h1, h2, h3, h4, h5, h6) {
     font-size: 12px;
   }
 }
+
+@media (max-width: 400px) {
+  .topline nav {
+    gap: 9px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .topline .brand img {
+    max-width: 48px;
+  }
+  .topline .basket i {
+    display: none;
+  }
+}
