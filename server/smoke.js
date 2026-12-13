@@ -84,9 +84,14 @@ try {
     await click("Sign Up");
     await p.getByText("Crispy Burger").first().waitFor();
     await responsive();
-    await p.locator(".navbar-toggler").click();
-    await p.locator(".navbar-collapse.show").waitFor();
-    await p.locator(".navbar-toggler").click();
+    await click("Account");
+    await p.getByText("Wishlist", { exact: true }).waitFor();
+    await click("Account");
+    await open("");
+    await p.getByLabel("Search burgers", { exact: true }).fill("Crispy");
+    await p.getByRole("button", { name: "Search menu" }).click();
+    await p.getByText("Crispy Burger", { exact: true }).waitFor();
+    assert.equal(await p.locator(".card").count(), 1);
     await click("Crispy Burger");
     await p.locator("textarea").fill("Very fresh");
     await click("Save review");

@@ -10,3 +10,5 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(<App />);
 
 import "./responsive.css";
+
+import "./styles/Light.css";

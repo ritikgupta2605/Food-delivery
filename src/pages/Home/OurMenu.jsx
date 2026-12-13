@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import Layout from "../../components/Layouts/Layout";
 import { Container, Row } from "react-bootstrap";
 import Cards, { Actions } from "../../components/Layouts/Cards";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useData, useStore, Pages, api, money, Load } from "../../store";
-export function Filters({ onChange }) {
+export function Filters({ onChange, query = "" }) {
   const cats = useData("/categories");
   return (
     <form
@@ -16,6 +16,7 @@ export function Filters({ onChange }) {
     >
       <input
         name="q"
+        defaultValue={query}
         type="search"
         placeholder="Search burgers or ingredients"
         aria-label="Search"
@@ -39,7 +40,9 @@ export function Filters({ onChange }) {
   );
 }
 export default function OurMenu({ saved = false }) {
-  const [filters, set] = useState(""),
+  const [params] = useSearchParams();
+  const query = params.get("q") || "";
+  const [filters, set] = useState("q=" + encodeURIComponent(query)),
     [page, go] = useState(1);
   const result = useData(
     saved ? "/wishlist" : "/foods?page=" + page + "&" + filters,
@@ -49,13 +52,14 @@ export default function OurMenu({ saved = false }) {
       <section className="menu_section store">
         <Container>
           <h2 className="text-center">
-            {saved ? "Your wishlist" : "Our crazy burgers"}
+            {saved ? "Your wishlist" : "Our menu"}
           </h2>
           <p className="text-center">
             Use TASTY10 for 10% off · Free delivery from ₹500
           </p>
           {!saved && (
             <Filters
+              query={query}
               onChange={(v) => {
                 set(v);
                 go(1);

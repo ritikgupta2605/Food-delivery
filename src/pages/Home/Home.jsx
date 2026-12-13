@@ -1,46 +1,81 @@
 import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Row } from "react-bootstrap";
 import Layout from "../../components/Layouts/Layout";
-import "../../styles/HomeStyle.css";
-import { Container, Row, Col } from "react-bootstrap";
+import Cards from "../../components/Layouts/Cards";
 import Burger from "../../assets/hero/hero-2.png";
-import { Link } from "react-router-dom";
+import { useData, Load } from "../../store";
+import "../../styles/HomeStyle.css";
 
-const Home = () => {
+export default function Home() {
+  const picks = useData("/foods?sort=rating");
+  const go = useNavigate();
   return (
     <Layout>
-      {/* Home Section Hero Banner */}
-      <section className="hero_section">
-        <Container>
-          <Row>
-            <Col lg={7} className="mb-5 mb-lg-0">
-              <div className="position-relative">
-                <img src={Burger} className="img-fluid" alt="Hero" />
-                <div className="price_badge">
-                  <div className="badge_text">
-                    <h4>10% OFF</h4>
-                    <h4>TASTY10</h4>
-                  </div>
-                </div>
-              </div>
-            </Col>
-            <Col lg={5}>
-              <div className="hero_text text-center">
-                <h1 className="text-white">Delicious Burger</h1>
-                <h2 className="text-white">Made to order</h2>
-                <p className="text-white pt-2 pb-4">
-                  Build your bag and use TASTY10 at checkout. Enjoy free
-                  delivery from ₹500.
-                </p>
-                <Link to="/menu" className="btn order_now">
-                  Order Now
-                </Link>
-              </div>
-            </Col>
-          </Row>
-        </Container>
-      </section>
+      <main className="container landing">
+        <section className="welcome">
+          <div className="intro">
+            <span className="offer">
+              <i className="bi bi-ticket-perforated" /> 10% off with{" "}
+              <b>TASTY10</b>
+            </span>
+            <h1>
+              Find your
+              <br />
+              next <em>burger.</em>
+            </h1>
+            <p>Free delivery on orders from ₹500.</p>
+            <form
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = e.currentTarget.q.value.trim();
+                go(q ? "/menu?q=" + encodeURIComponent(q) : "/menu");
+              }}
+            >
+              <i className="bi bi-search" />
+              <input
+                aria-label="Search burgers"
+                maxLength={80}
+                type="search"
+                name="q"
+                placeholder="Search burgers or ingredients"
+              />
+              <button aria-label="Search menu">
+                <i className="bi bi-arrow-right" />
+              </button>
+            </form>
+          </div>
+          <div className="hero-food">
+            <img
+              src={Burger}
+              alt="Burger with fresh toppings"
+              fetchpriority="high"
+            />
+          </div>
+        </section>
+        <section className="store picks">
+          <div className="section-title">
+            <h2>Kitchen picks</h2>
+            <Link to="/menu">
+              View menu <i className="bi bi-arrow-right" />
+            </Link>
+          </div>
+          <Load result={picks}>
+            {(data) =>
+              data.count ? (
+                <Row>
+                  {data.items.slice(0, 4).map((item) => (
+                    <Cards key={item._id} item={item} />
+                  ))}
+                </Row>
+              ) : (
+                <p>Check back soon for new dishes.</p>
+              )
+            }
+          </Load>
+        </section>
+      </main>
     </Layout>
   );
-};
-
-export default Home;
+}
