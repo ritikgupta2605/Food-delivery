@@ -15,7 +15,7 @@ export default function Footer() {
           <Link to="/blog">Reviews</Link>
           <Link to="/contact">Help</Link>
         </nav>
-        <small>© {new Date().getFullYear()} Tasty Burger · Demo store</small>
+        <small>© {new Date().getFullYear()}<span className="footer-name"> Tasty Burger</span><span className="footer-demo"> · Demo store</span></small>
       </div>
     </footer>
   );

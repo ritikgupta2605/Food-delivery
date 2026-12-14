@@ -103,7 +103,7 @@ body :is(h1, h2, h3, h4, h5, h6) {
 }
 .footnote {
   margin-top: auto;
-  padding: 30px 0 calc(76px + env(safe-area-inset-bottom));
+  padding: 18px 0 calc(16px + env(safe-area-inset-bottom));
   border-top: 1px solid #f2e5db;
   background: #fff9f4;
   color: var(--muted);
@@ -130,8 +130,13 @@ body :is(h1, h2, h3, h4, h5, h6) {
   padding-top: 16px;
 }
 @media (max-width: 600px) {
-  .footnote .container { flex-direction: column; text-align: center; gap: 10px; }
+  .footnote .container { flex-direction: column; text-align: center; gap: 4px; }
+  .footnote small { text-align: left; font-size: 12px; padding-top: 18px; min-height: 48px; }
+  .footnote .footer-demo { display: none; }
   .footnote nav { width: min(100%, 320px); gap: 0; justify-content: space-around; }
+}
+@media (max-width: 400px) {
+  .footnote .footer-name { display: none; }
 }
 .auth_container .otp-actions button {
   background: transparent;
